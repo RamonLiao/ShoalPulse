@@ -1,0 +1,21 @@
+# progress/lessons are local working notes
+tasks/progress.md
+tasks/lessons.md
+
+# Claude-related (per user policy: never upload to git)
+.claude/
+CLAUDE.md
+
+# dependencies / build artifacts
+node_modules/
+frontend/dist/
+frontend/node_modules/
+move/build/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store

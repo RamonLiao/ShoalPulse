@@ -1,0 +1,77 @@
+%% CAL — Module Dependency & Trust Graph
+%% Source of truth: docs/specs/2026-05-28-cal-architecture-spec.md (v0.3, Path A)
+%% Generated 2026-05-30. Reflects #3 decision (record_bet_via = event-only, NOT a Predict wrapper).
+%%
+%% Edge legend:
+%%   ==>   compile-time Move dependency (CAL module references the target's types/functions)
+%%   -.->  same-PTB sibling call at runtime (atomic, NOT a compile dependency)
+%%   ..>   off-chain event consumption (keeper reads, no on-chain coupling)
+%%   --o   capability authority (cap holder can mutate target)
+
+flowchart TB
+
+  subgraph CAL["CAL on-chain (our package)"]
+    direction TB
+    AI["attention_index<br/>shared AttentionIndex<br/>tvl/social/market/composite scores"]
+    FM["featured_market<br/>FeaturedMarket (curation label)<br/>no funds, no settle"]
+    PN["profile_nft<br/>ProfileNFT (dynamic identity)<br/>wins/tier/streak"]
+  end
+
+  subgraph CAPS["Capabilities"]
+    direction LR
+    ADMIN["AdminCap<br/>2/3 multisig"]
+    CURATOR["CuratorCap<br/>2/3 multisig"]
+    KEEPER["KeeperCap<br/>hot wallet"]
+    LEVELUP["LevelUpCap<br/>same wallet as KeeperCap"]
+  end
+
+  subgraph EXT["External / not CAL-controlled"]
+    direction TB
+    PREDICT["DeepBook Predict pkg<br/>predict::mint / redeem<br/>(predict-testnet-4-16)"]
+    ORACLE["OracleSVI + OracleSVICap<br/>Block Scholes owns cap<br/>= all settlement authority"]
+    DUSDC["DUSDC coin"]
+    WALRUS["Walrus blob storage<br/>methodology JSON + NFT SVG"]
+  end
+
+  subgraph OFFCHAIN["Off-chain (keeper + frontend, no funds)"]
+    direction TB
+    AGG["Attention aggregator<br/>DefiLlama + Twitter + Predict-implied"]
+    KSVC["Keeper service<br/>index / featured-card / NFT loops"]
+    FE["Frontend (Next.js + dApp-kit + zkLogin)"]
+  end
+
+  %% --- compile-time Move dependencies (intra-CAL) ---
+  FM ==>|reads version + composite_score<br/>as provenance copy only| AI
+
+  %% --- capability authority edges ---
+  ADMIN --o|rotate caps / set methodology| AI
+  KEEPER --o|update_scores| AI
+  CURATOR --o|feature / unfeature| FM
+  LEVELUP --o|record_outcome / evolve| PN
+
+  %% --- runtime same-PTB sibling (NOT a dependency) ---
+  FE -.->|"PTB call 1: predict::mint(coin)"| PREDICT
+  FE -.->|"PTB call 2 (sibling, atomic): record_bet_via(market)"| FM
+  PREDICT -.->|uses| DUSDC
+  PREDICT -.->|priced/settled by| ORACLE
+
+  %% --- off-chain wiring ---
+  AGG ==>|computes 4 scores, one PTB| KSVC
+  KSVC --o|holds KeeperCap + CuratorCap + LevelUpCap| KEEPER
+  KSVC ..>|consume OracleSettled| ORACLE
+  KSVC ==>|record_outcome then redeem_permissionless| PN
+  KSVC ==>|redeem_permissionless on user pos| PREDICT
+  AI ==>|methodology_blob_id| WALRUS
+  PN ==>|image_blob_id| WALRUS
+  FE ==>|read shared obj via gRPC| AI
+  FE ==>|read owned NFT + SVG| PN
+  FE ==>|read positions via predict-server REST| PREDICT
+
+  classDef cal fill:#1e3a5f,stroke:#4a90d9,color:#fff;
+  classDef ext fill:#5f1e1e,stroke:#d94a4a,color:#fff;
+  classDef cap fill:#3a5f1e,stroke:#7ad94a,color:#fff;
+  classDef off fill:#4a3a5f,stroke:#a07ad9,color:#fff;
+  class AI,FM,PN cal;
+  class PREDICT,ORACLE,DUSDC,WALRUS ext;
+  class ADMIN,CURATOR,KEEPER,LEVELUP cap;
+  class AGG,KSVC,FE off;

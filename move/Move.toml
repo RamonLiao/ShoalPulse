@@ -1,0 +1,14 @@
+[package]
+name = "cal"
+edition = "2024.beta"
+license = "Apache-2.0"
+
+[dependencies]
+Sui = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "framework/testnet", override = true }
+MoveStdlib = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "framework/testnet", override = true }
+# featured_market reads predict::oracle::OracleSVI getters to validate curation
+# metadata (Strict variant). Pulls DeepBook + token transitively from the repo.
+deepbook_predict = { git = "https://github.com/MystenLabs/deepbookv3.git", subdir = "packages/predict", rev = "predict-testnet-4-16" }
+
+[addresses]
+cal = "0x0"

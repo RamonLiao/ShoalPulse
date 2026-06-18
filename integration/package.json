@@ -1,0 +1,8 @@
+{
+  "name": "cal-integration",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mysten/sui": "^1.30.0"
+  }
+}

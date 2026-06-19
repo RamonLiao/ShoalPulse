@@ -43,5 +43,23 @@ export function useManager() {
     [],
   );
 
-  return { ensureManager };
+  // Read-only: resolve the owner's manager from cache without creating one.
+  // redeem is owner-bound, so a missing cache means "redeem from the device you bet on".
+  const getManager = useCallback(
+    async (client: SuiGrpcClient, sender: string): Promise<string> => {
+      const cached = localStorage.getItem(cacheKey(sender));
+      if (!cached) throw new Error('No PredictManager found in this browser — redeem from the device you placed the bet on.');
+      try {
+        const { object } = await client.getObject({ objectId: cached, include: {} });
+        if (object?.type?.includes('predict_manager::PredictManager')) return cached;
+      } catch {
+        // fall through to the throw below
+      }
+      localStorage.removeItem(cacheKey(sender));
+      throw new Error('Cached PredictManager is no longer valid — redeem from the device you placed the bet on.');
+    },
+    [],
+  );
+
+  return { ensureManager, getManager };
 }

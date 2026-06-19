@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentAccount } from '@mysten/dapp-kit-react';
 import { usePositions, type UiPosition } from '../hooks/usePositions';
+import { useRedeem } from '../hooks/useRedeem';
 import { DUSDC_DECIMALS } from '../config/contracts';
 
 function dusdc(v: bigint | null): string {
@@ -29,6 +30,8 @@ function PositionRow({ p }: { p: UiPosition }) {
 export function PortfolioView() {
   const account = useCurrentAccount();
   const { data, isLoading, isError, refetch } = usePositions();
+
+  const { redeem, pendingKey, error: redeemError } = useRedeem();
 
   const open = (data ?? []).filter((p) => p.bucket !== 'settled');
   const settled = (data ?? []).filter((p) => p.bucket === 'settled');
@@ -60,21 +63,28 @@ export function PortfolioView() {
               <p className="text-slate-500 text-sm">Nothing to redeem.</p>
             ) : (
               <div className="space-y-3">
-                {settled.map((p, i) => (
-                  <div key={i} className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between gap-4">
-                    <div className="flex flex-col">
-                      <span className="text-emerald-400 font-bold">BTC {p.isUp ? 'UP' : 'DOWN'} {strikeUsd(p.key.strike)}</span>
-                      <span className="text-xs text-slate-400">payout {dusdc(p.estPayout)} DUSDC</span>
+                {settled.map((p, i) => {
+                  const k = `${p.key.oracleId}-${p.key.isUp}`;
+                  const pending = pendingKey === k;
+                  return (
+                    <div key={i} className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between gap-4">
+                      <div className="flex flex-col">
+                        <span className="text-emerald-400 font-bold">BTC {p.isUp ? 'UP' : 'DOWN'} {strikeUsd(p.key.strike)}</span>
+                        <span className="text-xs text-slate-400">payout {dusdc(p.estPayout)} DUSDC</span>
+                        {redeemError && pendingKey === null && (
+                          <span className="text-xs text-rose-400 mt-1">{redeemError.message}</span>
+                        )}
+                      </div>
+                      <button
+                        disabled={pending || pendingKey !== null}
+                        onClick={() => { redeem(p).catch(() => {}); }}
+                        className="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-600/40 disabled:text-white/60 disabled:cursor-not-allowed text-white text-sm font-bold rounded-lg"
+                      >
+                        {pending ? 'Redeeming…' : 'Redeem'}
+                      </button>
                     </div>
-                    <button
-                      disabled
-                      title="Redeem needs sponsored zkLogin in-browser (next session)"
-                      className="px-6 py-2 bg-emerald-600/40 text-white/60 text-sm font-bold rounded-lg cursor-not-allowed"
-                    >
-                      Redeem (soon)
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

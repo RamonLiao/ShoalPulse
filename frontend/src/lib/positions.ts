@@ -11,14 +11,17 @@ export interface MarketKey {
 
 export interface RawPosition {
   key: MarketKey;
+  managerId: string; // the PredictManager that holds this position (redeem is owner-bound to it)
   netQty: bigint;
   costPaid: bigint;
   realizedPayout: bigint;
   lastDigest: string;
 }
 
+// manager_id is part of the identity: a position is redeemed against the specific manager that
+// minted it, so positions across different managers must NOT merge even on the same market.
 function keyOf(j: any): string {
-  return `${j.oracle_id}|${j.expiry}|${j.strike}|${!!j.is_up}`;
+  return `${j.oracle_id}|${j.expiry}|${j.strike}|${!!j.is_up}|${j.manager_id ?? ''}`;
 }
 
 export function reconstructPositions(minted: RawEvent[], redeemed: RawEvent[]): RawPosition[] {
@@ -29,6 +32,7 @@ export function reconstructPositions(minted: RawEvent[], redeemed: RawEvent[]): 
     if (!p) {
       p = {
         key: { oracleId: j.oracle_id, expiry: String(j.expiry), strike: String(j.strike), isUp: !!j.is_up },
+        managerId: String(j.manager_id ?? ''),
         netQty: 0n, costPaid: 0n, realizedPayout: 0n, lastDigest: '',
       };
       acc.set(k, p);

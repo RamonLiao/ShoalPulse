@@ -9,6 +9,7 @@ import { PREDICT_PACKAGE_ID } from '../config/contracts';
 
 export interface UiPosition {
   key: MarketKey;
+  managerId: string; // manager that holds this position; redeem targets it directly (owner-bound)
   netQty: bigint;
   costPaid: bigint;
   bucket: 'open' | 'settled' | 'unknown';
@@ -52,6 +53,7 @@ export function usePositions() {
           }
           return {
             key: p.key,
+            managerId: p.managerId,
             netQty: p.netQty,
             costPaid: p.costPaid,
             bucket: settle.settled ? 'settled' : 'open',
@@ -65,7 +67,7 @@ export function usePositions() {
         r.status === 'fulfilled'
           ? r.value
           : {
-              key: raw[i].key, netQty: raw[i].netQty, costPaid: raw[i].costPaid,
+              key: raw[i].key, managerId: raw[i].managerId, netQty: raw[i].netQty, costPaid: raw[i].costPaid,
               bucket: 'unknown' as const, estPayout: null, isUp: raw[i].key.isUp,
             },
       );

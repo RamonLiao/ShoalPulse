@@ -1,40 +1,42 @@
 // Cash a settled position out to the wallet. Serialized (one redeem at a time) so the
-// scalar error/pendingKey stay unambiguous; on-chain the shared manager is consensus-safe.
+// scalar pendingKey/error stay unambiguous; on-chain the shared manager is consensus-safe.
 import { useCallback, useRef, useState } from 'react';
 import { useCurrentClient, useCurrentAccount, useDAppKit } from '@mysten/dapp-kit-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { buildRedeemTx } from '../lib/redeemPtb';
 import { sponsorAndExecute } from '../lib/sponsor';
-import { useManager } from './useManager';
 import type { UiPosition } from './usePositions';
 
-const posKey = (p: UiPosition) => `${p.key.oracleId}-${p.key.isUp}`;
+// Full market identity + manager: two settled positions on the same oracle/side but different
+// expiry/strike/manager must produce distinct keys (else the wrong row is marked pending).
+export const posKey = (p: UiPosition) =>
+  `${p.key.oracleId}-${p.key.isUp}-${p.key.expiry}-${p.key.strike}-${p.managerId}`;
 
 export function useRedeem() {
   const client = useCurrentClient();
   const account = useCurrentAccount();
   const dAppKit = useDAppKit();
   const queryClient = useQueryClient();
-  const { getManager } = useManager();
 
   const [pendingKey, setPendingKey] = useState<string | null>(null);
-  const [error, setError] = useState<Error | null>(null);
+  const [failed, setFailed] = useState<{ key: string; error: Error } | null>(null);
   const inFlight = useRef(false); // global guard: one redeem at a time
 
   const redeem = useCallback(
     async (pos: UiPosition): Promise<string> => {
       if (!account) throw new Error('connect a wallet first');
       if (inFlight.current) throw new Error('a redeem is already in flight');
+      if (!pos.managerId) throw new Error('position has no manager id — cannot redeem');
       inFlight.current = true;
       const sender = account.address;
       const signTransaction = (args: { transaction: string }) => dAppKit.signTransaction(args);
 
-      setPendingKey(posKey(pos));
-      setError(null);
+      const key = posKey(pos);
+      setPendingKey(key);
+      setFailed(null);
       try {
-        const managerId = await getManager(client, sender);
         const tx = buildRedeemTx({
-          managerId,
+          managerId: pos.managerId, // the manager that minted this position (from the event)
           oracleId: pos.key.oracleId,
           side: pos.key.isUp ? 'UP' : 'DOWN',
           expiry: BigInt(pos.key.expiry), // key.expiry/strike are strings (GraphQL JSON)
@@ -51,15 +53,15 @@ export function useRedeem() {
         return res.digest;
       } catch (e) {
         const err = e instanceof Error ? e : new Error(String(e));
-        setError(err);
+        setFailed({ key, error: err });
         throw err;
       } finally {
         setPendingKey(null);
         inFlight.current = false;
       }
     },
-    [account, client, dAppKit, getManager, queryClient],
+    [account, client, dAppKit, queryClient],
   );
 
-  return { redeem, pendingKey, error };
+  return { redeem, pendingKey, failed };
 }

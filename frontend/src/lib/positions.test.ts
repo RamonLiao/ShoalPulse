@@ -12,6 +12,25 @@ function redeem(o: string, strike: string, isUp: boolean, qty: string, payout: s
     json: { oracle_id: o, expiry: '100', strike, is_up: isUp, quantity: qty, payout } };
 }
 
+function mintMgr(o: string, strike: string, isUp: boolean, qty: string, cost: string, managerId: string): RawEvent {
+  return { digest: 'd', sender: '0xA', type: 'PositionMinted', timestampMs: 0,
+    json: { oracle_id: o, expiry: '100', strike, is_up: isUp, quantity: qty, cost, manager_id: managerId } };
+}
+
+// WHY: redeem 是 owner-bound 到「鑄造該部位的那個 manager」。同一市場若由兩個不同 manager 下注，
+// 必須拆成兩列各自對應自己的 manager，否則 netQty 跨 manager 加總會用錯 manager redeem 而 abort。
+test('same market across different managers stays as separate positions', () => {
+  const p = reconstructPositions(
+    [mintMgr('0x1', '70000', true, '100', '50', '0xMGR_A'), mintMgr('0x1', '70000', true, '40', '20', '0xMGR_B')],
+    [],
+  );
+  assert.equal(p.length, 2);
+  const a = p.find((x) => x.managerId === '0xMGR_A');
+  const b = p.find((x) => x.managerId === '0xMGR_B');
+  assert.equal(a?.netQty, 100n);
+  assert.equal(b?.netQty, 40n);
+});
+
 // WHY: 同一張卡多次下注必須合併成單一部位，否則 UI 顯示重複列。
 test('mints on same key aggregate qty and cost', () => {
   const p = reconstructPositions([mint('0x1', '70000', true, '100', '50'), mint('0x1', '70000', true, '40', '20')], []);

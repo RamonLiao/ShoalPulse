@@ -23,11 +23,7 @@ if (!positions.length) {
   process.exit(0);
 }
 const p = positions[0];
-// match the minted event for this position to read its manager_id
-const mintEv = minted.find(
-  (e) => e.json.oracle_id === p.key.oracleId && !!e.json.is_up === p.key.isUp,
-);
-const managerId: string | undefined = mintEv?.json.manager_id;
+const managerId = p.managerId; // captured from the PositionMinted event during reconstruction
 if (!managerId) {
   console.log('could not derive manager_id from PositionMinted event');
   process.exit(1);

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useCurrentAccount } from '@mysten/dapp-kit-react';
 import { usePositions, type UiPosition } from '../hooks/usePositions';
-import { useRedeem } from '../hooks/useRedeem';
+import { useRedeem, posKey } from '../hooks/useRedeem';
 import { DUSDC_DECIMALS } from '../config/contracts';
 
 function dusdc(v: bigint | null): string {
@@ -31,7 +31,7 @@ export function PortfolioView() {
   const account = useCurrentAccount();
   const { data, isLoading, isError, refetch } = usePositions();
 
-  const { redeem, pendingKey, error: redeemError } = useRedeem();
+  const { redeem, pendingKey, failed } = useRedeem();
 
   const open = (data ?? []).filter((p) => p.bucket !== 'settled');
   const settled = (data ?? []).filter((p) => p.bucket === 'settled');
@@ -64,15 +64,15 @@ export function PortfolioView() {
             ) : (
               <div className="space-y-3">
                 {settled.map((p, i) => {
-                  const k = `${p.key.oracleId}-${p.key.isUp}`;
+                  const k = posKey(p);
                   const pending = pendingKey === k;
                   return (
                     <div key={i} className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between gap-4">
                       <div className="flex flex-col">
                         <span className="text-emerald-400 font-bold">BTC {p.isUp ? 'UP' : 'DOWN'} {strikeUsd(p.key.strike)}</span>
                         <span className="text-xs text-slate-400">payout {dusdc(p.estPayout)} DUSDC</span>
-                        {redeemError && pendingKey === null && (
-                          <span className="text-xs text-rose-400 mt-1">{redeemError.message}</span>
+                        {failed?.key === k && (
+                          <span className="text-xs text-rose-400 mt-1">{failed.error.message}</span>
                         )}
                       </div>
                       <button

@@ -23,6 +23,9 @@ const ALLOWED_MOVE_CALL_TARGETS = [
   `${PREDICT_PACKAGE_ID}::predict::create_manager`,
   `${PREDICT_PACKAGE_ID}::predict_manager::deposit`,
   `${PREDICT_PACKAGE_ID}::predict::mint`,
+  `${PREDICT_PACKAGE_ID}::predict::redeem`,
+  `${PREDICT_PACKAGE_ID}::predict_manager::balance`,
+  `${PREDICT_PACKAGE_ID}::predict_manager::withdraw`,
   `${CAL_PACKAGE_ID}::featured_market::record_bet_via`,
   `${CAL_PACKAGE_ID}::profile_nft::mint`,
 ];

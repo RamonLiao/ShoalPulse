@@ -34,7 +34,7 @@ export const DUSDC_DECIMALS = 6;
 export const ORACLE_STALENESS_MS = 25_000; // mint requires oracle price < 25s old
 export const CART_MAX = 3; // batch cap: 30s staleness compounds across N items
 export const DEFAULT_FAUCET_DUSDC = 10; // server reserve transfer per new user
-export const DEFAULT_QUANTITY = 100_000_000n; // 0.1 contract (1e9 scale), previewed before mint
+export const DEFAULT_QUANTITY = 100_000_000n; // 0.1 contract (1e9 scale); preview probe only — cancels out of the derived stake quantity
 
 // --- Move call targets allowed through the sponsor (server-side allowlist mirror) ---
 export const ALLOWED_MOVE_CALL_TARGETS = [

@@ -53,7 +53,7 @@ const CartContext = createContext<CartApi | null>(null);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, { items: [] });
 
-  const add = useCallback((market: LiveMarket, side: Side, size = 20) => dispatch({ type: 'add', market, side, size }), []);
+  const add = useCallback((market: LiveMarket, side: Side, size = 5) => dispatch({ type: 'add', market, side, size }), []);
   const setSize = useCallback((id: string, size: number) => dispatch({ type: 'setSize', id, size }), []);
   const remove = useCallback((id: string) => dispatch({ type: 'remove', id }), []);
   const clear = useCallback(() => dispatch({ type: 'clear' }), []);

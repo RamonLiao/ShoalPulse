@@ -19,3 +19,7 @@ move/build/
 
 # OS
 .DS_Store
+
+# Notes and plans (local only)
+plan.md
+

@@ -248,3 +248,15 @@ live config（鏈上 0xc8736204 讀出，全為 default）：base_spread=0.02, m
 - **payout=FAIL 是設計內 fallback**：`get_trade_amounts` 對此舊 oracle abort `oracle_config::assert_quoteable_oracle`（code 6）——oracle keeper 已停更（json `timestamp`=1781099704461 遠舊於 expiry）。previewCost 同步 fail，證明 previewPayout 正確、非 bug。usePositions 用 `Promise.allSettled`+try/catch → estPayout=null → UI 退顯 costPaid。**estPayout 只對 live oracle 可得**。
 
 **gotcha**：`config/contracts.ts` 用 `import.meta.env.VITE_*`（Vite-only），node `tsx` 腳本會 `Cannot read properties of undefined` → 改 `import.meta.env?.`（optional chaining，Vite 行為不變）。
+
+---
+
+## 2026-06-20 — server reserve 錢包建立（e2e 部署前置）
+
+**獨立拋棄式 reserve 錢包**（dev 主帳 `0x1509b5fd…` 只負責開發，私鑰不進 env）：
+- alias `cal-server`，address **`0x7785174806051693b5918c23decca259cad9b2c04683164bb7013853991c28c2`**
+- 持有：1 SUI gas + 60 DUSDC reserve + CuratorCap `0x615fbb02…`（從 dev transfer 過來）
+- 用途：server.ts 的 faucet（轉 DUSDC 給新 zkLogin user）+ feature()（CuratorCap 上架）。私鑰填 `frontend/.env.local` 的 `SERVER_PRIVATE_KEY`，`sui keytool export --key-identity cal-server` 匯出。
+- transfer digests：gas `GETwWmsvb7f…`、CuratorCap `6LfRDQXvxhD…`、60 DUSDC `4S9X3Ajbd6f…`。
+
+**faucet vs stake（已解 2026-06-20）**：真正的下注花費 = `cart.tsx` 的 stake（`item.size`，使用者意圖金額），**不是** `DEFAULT_QUANTITY`——後者只是 previewCost 探針，在 `quantity = DEFAULT_QUANTITY*sizeRaw/unitCost` 公式裡會約掉。move-notes 的 ~49 DUSDC 是 bet-driver 固定 0.1 合約測試值，非前端 stake 流程。解法：cart 預設 stake **20→5 DUSDC**（`store/cart.tsx`），單次 10-DUSDC faucet 夠下注且有餘裕，conviction slider 仍可調高。`DEFAULT_QUANTITY` 維持 1e8。

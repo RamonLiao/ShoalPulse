@@ -48,6 +48,7 @@ export function useBetBatch() {
       inFlight.current = true;
 
       const sender = account.address;
+      console.info('[bet] submitting as sender:', sender);
       const signTransaction = (args: { transaction: string }) => dAppKit.signTransaction(args);
 
       setIsPending(true);

@@ -5,13 +5,14 @@ import { AttentionRadar } from './AttentionRadar';
 import { CartPanel } from './CartPanel';
 import { PortfolioView } from './PortfolioView';
 import { ProfileView } from './ProfileView';
-import { Radar, Compass, ShoppingCart, Briefcase, User } from 'lucide-react';
+import { Radar, Compass, ShoppingCart, Briefcase, User, ChevronRight } from 'lucide-react';
 import { useCurrentAccount } from '@mysten/dapp-kit-react';
 import { ConnectButton } from '@mysten/dapp-kit-react/ui';
 import { useCart } from '../store/cart';
 
 export function AppShell() {
   const [activeTab, setActiveTab] = useState<'deck'|'radar'|'cart'|'portfolio'|'profile'>('deck');
+  const [cartCollapsed, setCartCollapsed] = useState(false);
   const address = useCurrentAccount()?.address;
   const cartCount = useCart().items.length;
 
@@ -51,9 +52,32 @@ export function AppShell() {
             <CartPanel />
           </div>
         </div>
-        <div className="hidden lg:flex flex-col w-80 border-l border-white/10 shrink-0 overflow-y-auto bg-white/[0.01]">
-          <CartPanel />
-        </div>
+        {/* Desktop cart: collapsible. Collapsed → floating icon button with count badge. */}
+        {cartCollapsed ? (
+          <button
+            onClick={() => setCartCollapsed(false)}
+            aria-label="Expand cart"
+            className="hidden lg:flex items-center justify-center fixed top-20 right-4 z-40 w-12 h-12 rounded-full bg-indigo-500/10 border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+          >
+            <ShoppingCart className="w-5 h-5 text-indigo-300" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-2 bg-indigo-500 text-white rounded-full text-[10px] w-4 h-4 flex items-center justify-center font-bold">
+                {cartCount}
+              </span>
+            )}
+          </button>
+        ) : (
+          <div className="hidden lg:flex flex-col w-80 border-l border-white/10 shrink-0 overflow-y-auto bg-white/[0.01] relative">
+            <button
+              onClick={() => setCartCollapsed(true)}
+              aria-label="Collapse cart"
+              className="absolute top-3 right-3 z-10 p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+            <CartPanel />
+          </div>
+        )}
       </div>
       <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-gray-950/80 backdrop-blur-md border-t border-white/10 flex items-center justify-around z-50">
         <NavButton icon={Compass} label="Deck" active={activeTab === 'deck'} onClick={() => setActiveTab('deck')} />

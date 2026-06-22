@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>CAL — Crypto Attention Layer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0A0B0F; --panel:rgba(255,255,255,.02); --line:rgba(255,255,255,.08);
+    --ink:#E8EAF0; --muted:#8B90A0; --dim:#5A6072;
+    --indigo:#6366F1; --indigo-soft:rgba(99,102,241,.14);
+    --orange:#FB923C; --orange-soft:rgba(251,146,60,.12);
+    --green:#34D399; --red:#F87171;
+    --font-sans:"Inter",ui-sans-serif,system-ui,sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,monospace;
+    --font-display:"Space Grotesk","Inter",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--font-sans);
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  /* radial brand glow */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(60% 50% at 15% 10%, rgba(99,102,241,.10), transparent 70%),
+      radial-gradient(50% 45% at 90% 90%, rgba(251,146,60,.08), transparent 70%);
+  }
+
+  .deck{position:relative; height:100vh; width:100vw; overflow:hidden; z-index:1}
+  .track{
+    display:flex; height:100%; width:100%;
+    transition:transform .55s cubic-bezier(.7,0,.2,1);
+    will-change:transform;
+  }
+  .slide{
+    flex:0 0 100%; height:100%; display:flex; flex-direction:column;
+    justify-content:center; padding:clamp(28px,6vw,110px);
+    gap:clamp(14px,2.4vh,30px);
+  }
+  .kicker{
+    font-family:var(--font-mono); font-size:clamp(11px,1.1vw,13px);
+    letter-spacing:.32em; text-transform:uppercase; color:var(--orange);
+    display:flex; align-items:center; gap:10px;
+  }
+  .kicker .flame{width:7px;height:7px;border-radius:99px;background:var(--orange);box-shadow:0 0 12px var(--orange)}
+  h1{font-family:var(--font-display); font-weight:600; line-height:1.02; letter-spacing:-.02em}
+  .t-hero{font-size:clamp(44px,8vw,112px)}
+  .t-big{font-size:clamp(32px,5.2vw,68px)}
+  .lede{font-size:clamp(17px,2.1vw,27px); color:var(--muted); max-width:24ch; line-height:1.45}
+  .lede.wide{max-width:34ch}
+  .grad{background:linear-gradient(100deg,#fff 0%,var(--indigo) 60%,var(--orange) 110%); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+  ul.points{list-style:none; display:flex; flex-direction:column; gap:clamp(12px,2vh,22px); max-width:40ch}
+  ul.points li{font-size:clamp(16px,1.9vw,24px); line-height:1.4; color:var(--ink); position:relative; padding-left:30px}
+  ul.points li::before{content:""; position:absolute; left:0; top:.62em; width:12px; height:2px; background:var(--indigo)}
+  ul.points li b{color:#fff; font-weight:600}
+  ul.points li span{color:var(--muted)}
+
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,1.6vw,20px); max-width:1000px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:clamp(16px,2vw,26px); display:flex; flex-direction:column; gap:10px;
+  }
+  .card .ic{font-size:24px}
+  .card h3{font-family:var(--font-display); font-size:clamp(15px,1.5vw,19px); font-weight:600}
+  .card p{font-size:clamp(13px,1.2vw,15px); color:var(--muted); line-height:1.4}
+
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; max-width:1000px}
+  .chip{
+    font-family:var(--font-mono); font-size:clamp(12px,1.2vw,15px);
+    padding:9px 14px; border-radius:11px; background:var(--indigo-soft);
+    border:1px solid rgba(99,102,241,.28); color:#C7CBFF; white-space:nowrap;
+  }
+  .chip.attn{background:var(--orange-soft); border-color:rgba(251,146,60,.3); color:#FFD3AD}
+  .arrow{color:var(--dim); font-family:var(--font-mono)}
+  .atomic{margin-top:6px; font-family:var(--font-mono); font-size:13px; color:var(--green)}
+
+  .closing{align-items:flex-start; gap:clamp(18px,3vh,34px)}
+  .closing .t-big{max-width:18ch}
+
+  /* chrome: progress, counter, hint, nav */
+  .chrome{position:fixed; z-index:10; pointer-events:none}
+  .brand{top:clamp(20px,3vh,34px); left:clamp(24px,5vw,64px); font-family:var(--font-mono); font-size:12px; letter-spacing:.28em; color:var(--dim); text-transform:uppercase}
+  .counter{top:clamp(20px,3vh,34px); right:clamp(24px,5vw,64px); font-family:var(--font-mono); font-size:12px; color:var(--muted)}
+  .counter b{color:#fff}
+  .dots{bottom:clamp(22px,3.4vh,38px); left:50%; transform:translateX(-50%); display:flex; gap:10px; pointer-events:auto}
+  .dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18); border:none; cursor:pointer; transition:.3s}
+  .dot.on{background:var(--indigo); width:26px; box-shadow:0 0 12px rgba(99,102,241,.6)}
+  .hint{bottom:clamp(22px,3.4vh,38px); right:clamp(24px,5vw,64px); font-family:var(--font-mono); font-size:11px; color:var(--dim)}
+
+  .nav{position:fixed; z-index:10; top:0; height:100%; width:14vw; max-width:160px; border:none; background:transparent; cursor:pointer; color:transparent; transition:.3s}
+  .nav:hover{background:linear-gradient(var(--dir),rgba(255,255,255,.04),transparent)}
+  .nav.prev{left:0; --dir:90deg} .nav.next{right:0; --dir:270deg}
+  .nav svg{position:absolute; top:50%; transform:translateY(-50%); width:26px; height:26px; stroke:var(--muted); opacity:0; transition:.3s}
+  .nav.prev svg{left:22px} .nav.next svg{right:22px}
+  .nav:hover svg{opacity:1}
+  @media (max-width:720px){ .cards{grid-template-columns:1fr; max-width:340px} .nav{display:none} }
+</style>
+</head>
+<body>
+  <div class="chrome brand">CAL · Sui Overflow</div>
+  <div class="chrome counter"><b id="cur">1</b> / <span id="tot">7</span></div>
+
+  <main class="deck">
+    <div class="track" id="track">
+
+      <!-- 1 · TITLE -->
+      <section class="slide">
+        <div class="kicker"><span class="flame"></span>Crypto Attention Layer</div>
+        <h1 class="t-hero">Swipe to<br><span class="grad">predict.</span></h1>
+        <p class="lede wide">Every bet writes crypto's attention on-chain — a Tinder-style prediction layer on DeepBook Predict.</p>
+      </section>
+
+      <!-- 2 · PROBLEM -->
+      <section class="slide">
+        <div class="kicker"><span class="flame"></span>The problem</div>
+        <h1 class="t-big">Attention is everywhere<br>— and <span class="grad">nowhere on-chain.</span></h1>
+        <ul class="points">
+          <li><b>Crypto attention lives off-chain.</b> <span>Which narratives are heating up sits in feeds and group chats — noisy, unverifiable, impossible to build on.</span></li>
+          <li><b>Prediction markets are clunky.</b> <span>Seed phrases, gas, capital, ten clicks per trade. Conviction is captured, but the experience repels newcomers.</span></li>
+        </ul>
+      </section>
+
+      <!-- 3 · SOLUTION -->
+      <section class="slide">
+        <div class="kicker"><span class="flame"></span>Our solution</div>
+        <h1 class="t-big">CAL — the <span class="grad">Crypto Attention Layer</span></h1>
+        <div class="cards">
+          <div class="card"><div class="ic">👉</div><h3>Swipe to predict</h3><p>Swipe right for UP, left for DOWN on whether BTC holds a strike at expiry. Conviction sets your stake.</p></div>
+          <div class="card"><div class="ic">🔑</div><h3>No seed phrase</h3><p>Sign in with Google via zkLogin. Gas is sponsored, so the very first bet is frictionless.</p></div>
+          <div class="card"><div class="ic">📡</div><h3>Attention on-chain</h3><p>Every bet is attributed through an Attention Index any other dApp can read and compose on.</p></div>
+        </div>
+      </section>
+
+      <!-- 4 · HOW IT WORKS -->
+      <section class="slide">
+        <div class="kicker"><span class="flame"></span>How it works</div>
+        <h1 class="t-big">One swipe → <span class="grad">one atomic bet.</span></h1>
+        <p class="lede wide">A single sponsored programmable transaction block — all or nothing.</p>
+        <div class="flow">
+          <span class="chip">deposit&lt;DUSDC&gt;</span><span class="arrow">→</span>
+          <span class="chip">predict::mint</span><span class="arrow">→</span>
+          <span class="chip attn">record_bet_via</span>
+          <span class="arrow">⇒</span>
+          <span class="chip">PositionMinted</span>
+          <span class="chip attn">BetPlacedVia · attention_snapshot</span>
+        </div>
+        <p class="atomic">▸ Real DeepBook Predict positions — not a mock. Attention captured at the point of conviction.</p>
+      </section>
+
+      <!-- 5 · WHY SUI -->
+      <section class="slide">
+        <div class="kicker"><span class="flame"></span>Why Sui + DeepBook</div>
+        <h1 class="t-big">The right rails for a <span class="grad">readable primitive.</span></h1>
+        <ul class="points">
+          <li><b>DeepBook Predict</b> <span>— a real, liquid BTC prediction venue we settle against.</span></li>
+          <li><b>Sui's object model</b> <span>— lets us emit a clean Attention Index whose value grows with how widely it's read, not what we write.</span></li>
+          <li><b>zkLogin + sponsored gas</b> <span>— genuinely mainstream onboarding: no wallet, no seed phrase, no gas prompt.</span></li>
+        </ul>
+      </section>
+
+      <!-- 6 · FUTURE -->
+      <section class="slide">
+        <div class="kicker"><span class="flame"></span>Future vision</div>
+        <h1 class="t-big">An attention oracle for <span class="grad">the whole ecosystem.</span></h1>
+        <ul class="points">
+          <li><b>The Attention Index as a public good</b> <span>— structured products and vaults read it without trusting us.</span></li>
+          <li><b>Deeper markets</b> <span>— every DeepBook oracle, partial redemptions, permissionless keeper-driven settlement.</span></li>
+          <li><b>Reputation</b> <span>— mobile, plus a social layer on the trader Profile NFT: tiers, streaks and narrative specialisms.</span></li>
+        </ul>
+      </section>
+
+      <!-- 7 · CLOSING -->
+      <section class="slide closing">
+        <div class="kicker"><span class="flame"></span>CAL</div>
+        <h1 class="t-big grad">Swipe to predict.<br>We'll write crypto's attention on-chain.</h1>
+        <p class="lede wide">Prediction flow is the purest signal of what crypto is paying attention to. We capture it, once, for everyone to build on.</p>
+      </section>
+
+    </div>
+  </main>
+
+  <button class="nav prev" id="prev" aria-label="Previous slide"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+  <button class="nav next" id="next" aria-label="Next slide"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+
+  <div class="chrome dots" id="dots"></div>
+  <div class="chrome hint">← → / swipe</div>
+
+<script>
+(function(){
+  var track=document.getElementById('track');
+  var slides=track.children.length;
+  var i=0;
+  var cur=document.getElementById('cur');
+  document.getElementById('tot').textContent=slides;
+
+  // dots
+  var dots=document.getElementById('dots');
+  for(var d=0; d<slides; d++){
+    var b=document.createElement('button');
+    b.className='dot'+(d===0?' on':''); b.setAttribute('aria-label','Go to slide '+(d+1));
+    (function(idx){ b.onclick=function(){ go(idx); }; })(d);
+    dots.appendChild(b);
+  }
+  var dotEls=dots.children;
+
+  function render(){
+    track.style.transform='translateX(-'+(i*100)+'%)';
+    cur.textContent=i+1;
+    for(var k=0;k<dotEls.length;k++) dotEls[k].className='dot'+(k===i?' on':'');
+  }
+  function go(n){ i=Math.max(0,Math.min(slides-1,n)); render(); }
+  function next(){ go(i+1); }
+  function prev(){ go(i-1); }
+
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') { next(); e.preventDefault(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp') { prev(); e.preventDefault(); }
+    else if(e.key==='Home'){ go(0); } else if(e.key==='End'){ go(slides-1); }
+  });
+
+  // touch / swipe
+  var x0=null, y0=null;
+  track.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
+  track.addEventListener('touchend',function(e){
+    if(x0===null) return;
+    var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); }
+    x0=null; y0=null;
+  },{passive:true});
+
+  // trackpad horizontal wheel (debounced)
+  var wlock=false;
+  window.addEventListener('wheel',function(e){
+    if(Math.abs(e.deltaX)<Math.abs(e.deltaY)) return;
+    if(wlock) return; wlock=true; setTimeout(function(){wlock=false;},600);
+    e.deltaX>0?next():prev();
+  },{passive:true});
+
+  render();
+})();
+</script>
+</body>
+</html>

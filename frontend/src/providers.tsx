@@ -39,7 +39,10 @@ function RegisterEnokiWallets() {
     const { unregister } = registerEnokiWallets({
       apiKey: ENOKI_PUBLIC_KEY,
       providers: {
-        google: { clientId: GOOGLE_CLIENT_ID },
+        // Pin redirect_uri to the bare origin (no trailing slash, no path). Enoki's default
+        // is window.location.href which yields http://localhost:3000/ — that must EXACTLY
+        // match a Google "Authorized redirect URI", and the trailing slash was the mismatch.
+        google: { clientId: GOOGLE_CLIENT_ID, redirectUrl: window.location.origin },
       },
       client,
       network,

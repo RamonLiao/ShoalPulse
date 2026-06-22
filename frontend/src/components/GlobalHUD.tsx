@@ -1,10 +1,11 @@
 import React from 'react';
 import { Flame } from 'lucide-react';
+import { ConnectButton } from '@mysten/dapp-kit-react/ui';
 import { LivePulse } from './LivePulse';
 
 export function GlobalHUD() {
   return (
-    <div className="w-full flex items-center justify-between p-4 border-b border-white/5 bg-white/[0.02]">
+    <div className="relative z-50 w-full flex items-center justify-between p-4 border-b border-white/5 bg-white/[0.02]">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5 px-3 py-1 bg-orange-500/10 border border-orange-500/20 rounded-full">
           <Flame className="w-4 h-4 text-orange-400" />
@@ -18,10 +19,9 @@ export function GlobalHUD() {
           <span>v142</span>
           <span className="text-emerald-400">⟳</span>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
-          <div className="w-2 h-2 rounded-full bg-indigo-400"></div>
-          <span className="text-xs font-mono text-indigo-300">0x4f..b8</span>
-        </div>
+        {/* Real connected account + disconnect dropdown (was a hardcoded 0x4f..b8 mock,
+            which masked which wallet was actually connected). */}
+        <ConnectButton />
       </div>
     </div>
   );

@@ -162,11 +162,13 @@ export async function previewPayout(
   return BigInt(bcs.u64().parse(Uint8Array.from(rv[1].bcs)));
 }
 
+// Keys MUST match the deployed featured_market::is_valid_category taxonomy
+// ("defi" | "meme" | "nft_gaming") — feature() aborts EInvalidCategory(105) otherwise,
+// and the category drives attention_index::composite_score_of for the BetPlacedVia snapshot.
 const NARRATIVES: Record<string, { title: string; copy: string }> = {
   defi: { title: 'DEFI MOMENTUM', copy: 'TVL climbing — does BTC hold above strike at expiry?' },
-  ai: { title: 'AI MANIA', copy: 'Compute demand surging. Bullish or blow-off top?' },
-  memes: { title: 'MEME SEASON', copy: 'Risk-on rotation. Ride it or fade it?' },
-  macro: { title: 'MACRO PIVOT', copy: 'Rate expectations shifting. Where does BTC settle?' },
+  meme: { title: 'MEME SEASON', copy: 'Risk-on rotation. Ride it or fade it?' },
+  nft_gaming: { title: 'NFT & GAMING', copy: 'Mints and player counts heating up. Does BTC close above strike?' },
 };
 const CATEGORIES = Object.keys(NARRATIVES);
 

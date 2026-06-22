@@ -1,4 +1,5 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ path: ['.env.local', '.env'] }); // .env.local holds the real secrets (gitignored)
 import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
@@ -32,7 +33,7 @@ const ALLOWED_MOVE_CALL_TARGETS = [
 ];
 
 // Faucet: there is no public DUSDC faucet, so the server transfers from a reserve wallet.
-const FAUCET_DUSDC_RAW = 10_000_000n; // 10 DUSDC (6 decimals)
+const FAUCET_DUSDC_RAW = 20_000_000n; // 20 DUSDC (6 decimals) — covers a full 3-item cart (15 stake + ~30% deposit buffer)
 const FAUCET_COOLDOWN_MS = 6 * 60 * 60 * 1000; // one drip per address per 6h
 
 // Crude per-IP rate limit (demo-grade). Swap for a real limiter in production.

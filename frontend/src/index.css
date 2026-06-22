@@ -6,3 +6,11 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui;
 }
+
+/* dapp-kit ConnectButton is a web component whose account dropdown otherwise paints
+   under the absolutely-positioned deck/cart panels (z-20). Lift it above everything. */
+mysten-dapp-kit-connect-button,
+mysten-dapp-kit-connect-modal {
+  position: relative;
+  z-index: 100;
+}
